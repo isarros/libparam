@@ -22,6 +22,19 @@
 #include <libparam.h>
 #include <param/param_server.h>
 
+#if defined(_WIN32)
+#include <stdlib.h>
+
+static unsigned int vmem_rand_r(unsigned int *seedp) {
+	if (seedp == NULL) {
+		return (unsigned int) rand();
+	}
+	*seedp = (*seedp * 1103515245u) + 12345u;
+	return (*seedp / 65536u) % 32768u;
+}
+#define rand_r(seedp) vmem_rand_r(seedp)
+#endif
+
 SLIST_HEAD(vmem_handler_obj_list_s, vmem_handler_obj_s);
 typedef struct vmem_handler_obj_list_s vmem_handler_obj_list_t;
 

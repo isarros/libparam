@@ -23,6 +23,21 @@
 #include <param/param_wildcard.h>
 #include "param_list.h"
 
+#if defined(_WIN32)
+#include <string.h>
+
+static size_t strlcpy(char *dst, const char *src, size_t siz) {
+	size_t src_len = strlen(src);
+
+	if (siz > 0) {
+		size_t copy_len = (src_len >= siz) ? (siz - 1) : src_len;
+		memcpy(dst, src, copy_len);
+		dst[copy_len] = '\0';
+	}
+
+	return src_len;
+}
+#endif
 
 #ifdef PARAM_HAVE_SYS_QUEUE
 #include <sys/queue.h>

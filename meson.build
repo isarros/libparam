@@ -40,8 +40,8 @@ csp_dep = dependency('csp', fallback : ['csp', 'csp_dep'])
 
 clib = meson.get_compiler('c').find_library('c', required: false)
 clib_dep = []
-if not clib.found()
-	clib_dep = dependency('libc', fallback: ['picolibc', 'picolibc_dep'], required: true)
+if clib.found()
+        clib_dep = clib
 endif
 
 # On linux include bsd libraries for strlcpy function (which is non standard)
@@ -94,12 +94,26 @@ endif
 
 param_inc = include_directories('.', 'include')
 deps = [clib_dep, bsd_dep, csp_dep]
-param_lib = library('param',
-	sources: [param_src, libparam_h],
-	include_directories : param_inc,
-	dependencies : [clib_dep, bsd_dep, csp_dep],
-	install : false
-)
+if host_machine.system() == 'windows'
+	param_lib = static_library(
+		'param',
+		sources: [param_src, libparam_h],
+		include_directories : include_directories('include', '.'),
+		dependencies : [csp_dep, clib_dep, bsd_dep],
+		c_args : ['-Wall'],
+		install : false,
+		pic : false,
+	)
+else
+	param_lib = library(
+		'param',
+		sources: [param_src, libparam_h],
+		include_directories : include_directories('include', '.'),
+		dependencies : [csp_dep, clib_dep, bsd_dep],
+		c_args : ['-Wall'],
+		install : false,
+	)
+endif
 
 param_dep = declare_dependency(include_directories : param_inc, link_with : param_lib, dependencies: [clib_dep, bsd_dep, csp_dep])
 if get_option('default_library') == 'static'

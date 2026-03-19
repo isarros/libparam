@@ -30,6 +30,17 @@
 #define SCNx8       __SCN8(x)
 #endif
 
+#if defined(_WIN32)
+#include <time.h>
+
+static struct tm * localtime_r(const time_t *timer, struct tm *result) {
+	if ((timer == NULL) || (result == NULL)) {
+		return NULL;
+	}
+	return (localtime_s(result, timer) == 0) ? result : NULL;
+}
+#endif
+
 static	int nibble(char c) {
 	if (c >= '0' && c <= '9') return      c - '0';
 	if (c >= 'A' && c <= 'F') return 10 + c - 'A';
